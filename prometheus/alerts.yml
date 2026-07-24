@@ -1,0 +1,47 @@
+groups:
+  - name: jeynms-network
+    rules:
+      - alert: DeviceDown
+        expr: jeynms_device_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Network device {{ $labels.device }} is down"
+          description: "SNMP polling failed for device {{ $labels.device }} ({{ $labels.host }}) at site {{ $labels.site }}."
+
+      - alert: InterfaceDown
+        expr: jeynms_interface_oper_status == 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Interface {{ $labels.if_descr }} down on {{ $labels.device }}"
+          description: "Interface {{ $labels.if_index }}/{{ $labels.if_descr }} on {{ $labels.device }} is operationally down."
+
+      - alert: HighInterfaceErrors
+        expr: rate(jeynms_interface_in_errors_total[5m]) + rate(jeynms_interface_out_errors_total[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate on {{ $labels.device }} interface {{ $labels.if_descr }}"
+          description: "Interface errors exceeding 10/s on {{ $labels.device }} {{ $labels.if_descr }}."
+
+      - alert: SnmpPollSlow
+        expr: histogram_quantile(0.95, rate(jeynms_snmp_poll_duration_seconds_bucket[5m])) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow SNMP polls for {{ $labels.device }}"
+          description: "95th percentile SNMP poll duration exceeds 5 seconds for {{ $labels.device }}."
+
+      - alert: CollectorTargetDown
+        expr: up{job="jeynms-collector"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "JeyNMS SNMP collector is unreachable"
+          description: "Prometheus cannot scrape the SNMP collector metrics endpoint."

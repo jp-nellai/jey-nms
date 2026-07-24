@@ -1,0 +1,26 @@
+# Network devices to poll via SNMP
+# For local dev, snmp-simulator service is pre-configured in docker-compose
+devices:
+  - name: router-core-01
+    host: snmp-simulator
+    port: 161
+    community: public
+    version: 2c
+    poll_interval: 30
+    enabled: true
+    labels:
+      site: datacenter-a
+      role: core-router
+      vendor: cisco
+
+  - name: switch-access-01
+    host: snmp-simulator
+    port: 161
+    community: public
+    version: 2c
+    poll_interval: 30
+    enabled: true
+    labels:
+      site: datacenter-a
+      role: access-switch
+      vendor: generic
